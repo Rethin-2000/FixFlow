@@ -242,5 +242,35 @@ namespace FixFlowApi.Data
 
             return announcements;
         }
+
+        public List<RequestCategory> GetRequestCategories()
+        {
+            List<RequestCategory> categories = new List<RequestCategory>();
+
+            using SqlConnection conn = new SqlConnection(_connectionString);
+
+            using SqlCommand cmd = new SqlCommand(
+                "SELECT CategoryId, CategoryName FROM RequestCategories ORDER BY CategoryName",
+                conn);
+
+            cmd.CommandType = CommandType.Text;
+
+            conn.Open();
+
+            using SqlDataReader dr = cmd.ExecuteReader();
+
+            while (dr.Read())
+            {
+                RequestCategory category = new RequestCategory
+                {
+                    CategoryId = Convert.ToInt32(dr["CategoryId"]),
+                    CategoryName = dr["CategoryName"].ToString()!
+                };
+
+                categories.Add(category);
+            }
+
+            return categories;
+        }
     }
 }

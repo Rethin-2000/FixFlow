@@ -1,13 +1,12 @@
-﻿using Microsoft.AspNetCore.Http;
-using Microsoft.AspNetCore.Mvc;
-using System.Xml.Serialization;
+﻿using Microsoft.AspNetCore.Mvc;
 using FixFlowApi.DTOs;
 using FixFlowApi.Data;
 using FixFlowApi.Security;
 using System.Security.Claims;
-using Microsoft.AspNetCore.Authentication;
-using Microsoft.AspNetCore.Authentication.Cookies;
 using Microsoft.AspNetCore.Authorization;
+using Microsoft.IdentityModel.Tokens;
+using System.IdentityModel.Tokens.Jwt;
+using System.Text;
 
 namespace FixFlowApi.Controllers
 {
@@ -74,31 +73,49 @@ namespace FixFlowApi.Controllers
             "FirstLogin",
             user.FirstLogin.ToString())
     };
+            var jwtSettings = HttpContext.RequestServices
+    .GetRequiredService<IConfiguration>()
+    .GetSection("JwtSettings");
 
-            var identity = new ClaimsIdentity(
-                claims,
-                CookieAuthenticationDefaults.AuthenticationScheme);
+            var secretKey = jwtSettings["SecretKey"];
 
-            var principal = new ClaimsPrincipal(identity);
+            var key = new SymmetricSecurityKey(
+                Encoding.UTF8.GetBytes(secretKey!));
 
-            // Issue the authentication cookie.
-            await HttpContext.SignInAsync(
-                CookieAuthenticationDefaults.AuthenticationScheme,
-                principal);
+            var credentials = new SigningCredentials(
+                key,
+                SecurityAlgorithms.HmacSha256);
+
+            var token = new JwtSecurityToken(
+                issuer: jwtSettings["Issuer"],
+                audience: jwtSettings["Audience"],
+                claims: claims,
+                expires: DateTime.UtcNow.AddMinutes(30),
+                signingCredentials: credentials
+            );
+
+            var jwtToken = new JwtSecurityTokenHandler()
+                .WriteToken(token);
+
 
             return Ok(new
             {
                 success = true,
                 message = "Login successful.",
+                userId = user.UserId,
+                employeeId = user.EmployeeId,
+                fullName = user.FullName,
                 role = user.Role,
-                firstLogin = user.FirstLogin
+                firstLogin = user.FirstLogin,
+                token = jwtToken
             });
         }
 
 
+
         [Authorize]
         [HttpPost("change-password")]
-        public async Task<IActionResult> ChangePassword(
+        public IActionResult ChangePassword(
             [FromBody] ChangePasswordRequest request)
         {
             if (string.IsNullOrWhiteSpace(request.CurrentPassword) ||
@@ -120,7 +137,7 @@ namespace FixFlowApi.Controllers
                 });
             }
 
-            // Get the logged-in user's ID from the authentication cookie.
+            // Get the logged-in user's ID from JWT claims.
             string userIdValue = User.FindFirst(
                 ClaimTypes.NameIdentifier)?.Value;
 
@@ -129,7 +146,6 @@ namespace FixFlowApi.Controllers
                 return Unauthorized();
             }
 
-            // Retrieve the logged-in user's account.
             var user = _loginData.GetUserById(userId);
 
             if (user == null)
@@ -137,7 +153,6 @@ namespace FixFlowApi.Controllers
                 return Unauthorized();
             }
 
-            // Verify the current password.
             if (!PasswordHasher.VerifyPassword(
                 request.CurrentPassword,
                 user.PasswordHash))
@@ -149,29 +164,12 @@ namespace FixFlowApi.Controllers
                 });
             }
 
-            // Generate the new password hash.
             string newPasswordHash =
                 PasswordHasher.HashPassword(request.NewPassword);
 
-            // Update the database.
             bool updated = _loginData.ChangePassword(
                 userId,
                 newPasswordHash);
-
-            var claims = new List<Claim>
-{
-    new Claim(ClaimTypes.NameIdentifier, user.UserId.ToString()),
-    new Claim(ClaimTypes.Name, user.FullName),
-    new Claim(ClaimTypes.Role, user.Role),
-    new Claim("EmployeeId", user.EmployeeId),
-    new Claim("FirstLogin", "False")
-};
-
-            var identity = new ClaimsIdentity(claims,CookieAuthenticationDefaults.AuthenticationScheme);
-
-            var principal = new ClaimsPrincipal(identity);
-
-            await HttpContext.SignInAsync(CookieAuthenticationDefaults.AuthenticationScheme,principal);
 
             if (!updated)
             {
@@ -188,6 +186,7 @@ namespace FixFlowApi.Controllers
                 message = "Password changed successfully."
             });
         }
+
 
 
     }

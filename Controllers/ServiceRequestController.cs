@@ -203,6 +203,19 @@ namespace FixFlowApi.Controllers
         }
 
         [Authorize(Roles = "Employee")]
+        [HttpGet("categories")]
+        public IActionResult GetCategories()
+        {
+            var categories = _requestData.GetRequestCategories();
+
+            return Ok(new
+            {
+                success = true,
+                count = categories.Count,
+                data = categories
+            });
+        }
+        [Authorize(Roles = "Employee,Technician")]
         [HttpGet("announcements")]
         public IActionResult GetAnnouncements()
         {

@@ -108,9 +108,7 @@ namespace FixFlowApi.Controllers
         }
 
         [HttpPut("requests/{requestId:int}/resolve")]
-        public IActionResult ResolveServiceRequest(
-    int requestId,
-    ResolveServiceRequestDTO model)
+        public IActionResult ResolveServiceRequest(int requestId,ResolveServiceRequestDTO model)
         {
             if (requestId <= 0)
             {

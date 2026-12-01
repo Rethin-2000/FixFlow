@@ -16,3 +16,29 @@ packages/
 # Development settings and secrets
 appsettings.Development.json
 .env
+
+# Visual Studio
+.vs/
+*.user
+*.suo
+
+# Build files
+bin/
+obj/
+
+# NuGet
+packages/
+
+# Logs
+*.log
+
+# Development settings and secrets
+appsettings.Development.json
+.env
+.env.*
+
+# User-specific files
+*.sln.docstates
+
+# Publish output
+publish/
