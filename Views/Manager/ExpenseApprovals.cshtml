@@ -1,0 +1,126 @@
+﻿@model List<FixFlowMvc.Models.Manager.PendingExpenseViewModel>
+
+@{
+    ViewData["Title"] = "Expense Approvals";
+    Layout = "_ManagerLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h3 class="fw-bold">Expense Approvals</h3>
+            <p class="text-muted">Review pending technician expense requests.</p>
+        </div>
+
+        <span class="badge bg-warning text-dark fs-6">
+            @Model.Count Pending
+        </span>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No pending expense requests found.
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th>Expense ID</th>
+                            <th>Request</th>
+                            <th>Technician</th>
+                            <th>Description</th>
+                            <th>Estimated Amount</th>
+                            <th>Submitted At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var expense in Model)
+                        {
+                            <tr>
+                                <td>@expense.ExpenseRequestId</td>
+                                <td>
+                                    <strong>@expense.RequestTitle</strong>
+                                    <div class="text-muted small">
+                                        Request #@expense.RequestId
+                                    </div>
+                                </td>
+                                <td>@expense.TechnicianName</td>
+                                <td>@expense.Description</td>
+                                <td class="fw-bold">
+                                    ₹@expense.EstimatedAmount.ToString("N2")
+                                </td>
+                                <td>
+                                    @expense.CreatedAt.ToString("dd MMM yyyy")
+                                </td>
+                                <td>
+                                    <span class="badge bg-warning text-dark">
+                                        Pending
+                                    </span>
+                                </td>
+                                <td>
+                                    <form asp-controller="Manager"
+                                          asp-action="ApproveExpense"
+                                          method="post">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="ExpenseRequestId"
+                                               value="@expense.ExpenseRequestId" />
+
+                                        <textarea name="ApprovalNotes"
+                                          class="form-control form-control-sm mb-2"
+                                          placeholder="Approval notes (optional)"
+                                          rows="2"></textarea>
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-success w-100"
+                                                onclick="return confirm('Are you sure you want to approve this expense?');">
+                                            <i class="bi bi-check-circle me-1"></i>
+                                            Approve
+                                        </button>
+                                    </form>
+
+                                    <form asp-controller="Manager"
+                                          asp-action="RejectExpense"
+                                          method="post"
+                                          class="mt-2">
+
+                                        @Html.AntiForgeryToken()
+
+                                        <input type="hidden"
+                                               name="ExpenseRequestId"
+                                               value="@expense.ExpenseRequestId" />
+
+                                        <textarea name="RejectionReason"
+                                          class="form-control form-control-sm mb-2"
+                                          placeholder="Enter rejection reason"
+                                          rows="2"
+                                          required
+                                          maxlength="1000"></textarea>
+
+                                        <button type="submit"
+                                                class="btn btn-sm btn-outline-danger w-100"
+                                                onclick="return confirm('Are you sure you want to reject this expense?');">
+                                            <i class="bi bi-x-circle me-1"></i>
+                                            Reject
+                                        </button>
+                                    </form>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+
+</div>

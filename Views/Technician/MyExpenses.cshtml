@@ -1,0 +1,85 @@
+﻿@model List<FixFlowMvc.Models.Technician.TechnicianExpenseViewModel>
+
+@{
+    ViewData["Title"] = "My Expenses";
+    Layout = "_TechnicianLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>My Expenses</h3>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            You haven't submitted any expense requests yet.
+        </div>
+    }
+    else
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+                        <thead class="table-light">
+                            <tr>
+                                <th>Expense ID</th>
+                                <th>Request</th>
+                                <th>Description</th>
+                                <th>Estimated Amount</th>
+                                <th>Actual Amount</th>
+                                <th>Status</th>
+                                <th>Submitted Date</th>
+                                <th>Approval Date</th>
+                                <th>Approval Notes</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var expense in Model)
+                            {
+                                <tr>
+                                    <td>@expense.ExpenseRequestId</td>
+                                    <td>
+                                        #@expense.RequestId - @expense.RequestTitle
+                                    </td>
+                                    <td>@expense.Description</td>
+                                    <td>₹@expense.EstimatedAmount.ToString("N2")</td>
+                                    <td>
+                                        @(expense.ActualAmount.HasValue
+                                                                        ? "₹" + expense.ActualAmount.Value.ToString("N2")
+                                                                        : "N/A")
+                            </td>
+                            <td>
+                                @if (expense.Status == "Approved")
+                                        {
+                                            <span class="badge bg-success">Approved</span>
+                                        }
+                                        else if (expense.Status == "Rejected")
+                                        {
+                                            <span class="badge bg-danger">Rejected</span>
+                                        }
+                                        else
+                                        {
+                                            <span class="badge bg-warning text-dark">
+                                                @expense.Status
+                                            </span>
+                                        }
+                                    </td>
+                                    <td>@expense.CreatedAt.ToString("dd MMM yyyy")</td>
+                                    <td>
+                                        @(expense.ApprovalDate?.ToString("dd MMM yyyy") ?? "N/A")
+                                    </td>
+                                    <td>@(expense.ApprovalNotes ?? "N/A")</td>
+                                </tr>
+                            }
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    }
+
+</div>

@@ -1,0 +1,67 @@
+﻿@model List<FixFlowMvc.Models.Technician.TechnicianAnnouncementViewModel>
+
+@{
+    ViewData["Title"] = "Announcements";
+    Layout = "_TechnicianLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h3>Announcements</h3>
+        <p class="text-muted">
+            Stay updated with the latest company announcements.
+        </p>
+    </div>
+
+    @if (Model == null || !Model.Any())
+    {
+        <div class="alert alert-info">
+            <i class="bi bi-info-circle me-2"></i>
+            No active announcements available.
+        </div>
+    }
+    else
+    {
+        <div class="row">
+            @foreach (var announcement in Model)
+            {
+                <div class="col-md-6 col-lg-4 mb-4">
+                    <div class="card shadow-sm h-100">
+                        <div class="card-header bg-primary text-white">
+                            <h5 class="mb-0">
+                                @announcement.Title
+                            </h5>
+                        </div>
+
+                        <div class="card-body">
+                            <p>@announcement.Message</p>
+                        </div>
+
+                        <div class="card-footer bg-white">
+                            <small class="text-muted d-block">
+                                <i class="bi bi-person me-1"></i>
+                                @announcement.CreatedBy
+                            </small>
+
+                            <small class="text-muted d-block mt-1">
+                                <i class="bi bi-calendar me-1"></i>
+                                @announcement.CreatedAt.ToString("dd MMM yyyy")
+                            </small>
+
+                            @if (announcement.ExpiryDate.HasValue)
+                            {
+                                <small class="text-muted d-block mt-1">
+                                    <i class="bi bi-clock me-1"></i>
+                                    Expires:
+                                    @announcement.ExpiryDate.Value.ToString("dd MMM yyyy")
+                                </small>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+
+</div>

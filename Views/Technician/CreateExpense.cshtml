@@ -1,0 +1,93 @@
+﻿@model FixFlowMvc.Models.Technician.CreateExpenseRequestViewModel
+
+@{
+    ViewData["Title"] = "Submit Expense";
+    Layout = "_TechnicianLayout";
+
+    var requests = ViewBag.AssignedRequests
+        as List<FixFlowMvc.Models.Technician.TechnicianAssignedRequestViewModel>
+        ?? new List<FixFlowMvc.Models.Technician.TechnicianAssignedRequestViewModel>();
+}
+
+<div class="container-fluid">
+    <h3 class="mb-4">Submit Expense Request</h3>
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <form asp-action="CreateExpense" method="post">
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="RequestId" class="form-label">
+                        Service Request
+                    </label>
+
+                    <select asp-for="RequestId" class="form-select">
+                        <option value="">-- Select Service Request --</option>
+
+                        @foreach (var request in requests)
+                        {
+                            <option value="@request.RequestId">
+                                #@request.RequestId - @request.Title
+                            </option>
+                        }
+                    </select>
+
+                    <span asp-validation-for="RequestId"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Description" class="form-label">
+                        Expense Description
+                    </label>
+
+                    <textarea asp-for="Description"
+                              class="form-control"
+                              rows="4"
+                              placeholder="Describe the expense..."></textarea>
+
+                    <span asp-validation-for="Description"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="EstimatedAmount" class="form-label">
+                        Estimated Amount (₹)
+                    </label>
+
+                    <input asp-for="EstimatedAmount"
+                           type="number"
+                           step="0.01"
+                           class="form-control" />
+
+                    <span asp-validation-for="EstimatedAmount"
+                          class="text-danger"></span>
+                </div>
+
+                <button type="submit" class="btn btn-primary">
+                    Submit Expense
+                </button>
+
+                <a asp-action="MyExpenses"
+                   class="btn btn-outline-secondary">
+                    Cancel
+                </a>
+            </form>
+        </div>
+    </div>
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

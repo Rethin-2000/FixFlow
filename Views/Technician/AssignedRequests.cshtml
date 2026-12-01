@@ -1,0 +1,83 @@
+﻿@model List<FixFlowMvc.Models.Technician.TechnicianAssignedRequestViewModel>
+
+@{
+    ViewData["Title"] = "Assigned Requests";
+    Layout = "_TechnicianLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h2>Assigned Requests</h2>
+        <span class="badge bg-primary">
+            Total: @Model.Count
+        </span>
+    </div>
+
+    @if (Model.Any())
+    {
+        <div class="card shadow-sm">
+            <div class="card-body">
+
+                <div class="table-responsive">
+                    <table class="table table-hover align-middle">
+
+                        <thead class="table-light">
+                            <tr>
+                                <th>Request ID</th>
+                                <th>Title</th>
+                                <th>Category</th>
+                                <th>Requester</th>
+                                <th>Priority</th>
+                                <th>Status</th>
+                                <th>Created Date</th>
+                                <th>Action</th>
+                            </tr>
+                        </thead>
+
+                        <tbody>
+                            @foreach (var request in Model)
+                            {
+                                <tr>
+                                    <td>@request.RequestId</td>
+                                    <td>@request.Title</td>
+                                    <td>@request.CategoryName</td>
+                                    <td>@request.RequesterName</td>
+
+                                    <td>
+                                        @request.Priority
+                                    </td>
+
+                                    <td>
+                                        @request.Status
+                                    </td>
+
+                                    <td>
+                                        @request.CreatedAt.ToString("dd MMM yyyy")
+                                    </td>
+
+                                    <td>
+                                        <a asp-action="RequestDetails"
+                                           asp-route-id="@request.RequestId"
+                                           class="btn btn-sm btn-primary">
+                                            View Details
+                                        </a>
+                                    </td>
+                                </tr>
+                            }
+                        </tbody>
+
+                    </table>
+                </div>
+
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="alert alert-info">
+            No service requests have been assigned to you yet.
+        </div>
+    }
+
+</div>

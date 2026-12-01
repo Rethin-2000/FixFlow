@@ -1,0 +1,102 @@
+﻿@model List<FixFlowMvc.Models.Manager.ManagerExpenseViewModel>
+
+@{
+    ViewData["Title"] = "All Expenses";
+    Layout = "_ManagerLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h3 class="fw-bold">All Expense Requests</h3>
+        <p class="text-muted">
+            View the complete history of technician expense requests.
+        </p>
+    </div>
+
+    @if (Model.Count == 0)
+    {
+        <div class="alert alert-info">
+            No expense requests found.
+        </div>
+    }
+    else
+    {
+        <div class="card border-0 shadow-sm">
+            <div class="table-responsive">
+                <table class="table table-hover align-middle mb-0">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Expense ID</th>
+                            <th>Request</th>
+                            <th>Technician</th>
+                            <th>Estimated Amount</th>
+                            <th>Actual Amount</th>
+                            <th>Status</th>
+                            <th>Reviewed By</th>
+                            <th>Review Date</th>
+                            <th>Submitted At</th>
+                            <th>Approval Notes</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @foreach (var expense in Model)
+                        {
+                            <tr>
+                                <td>@expense.ExpenseRequestId</td>
+
+                                <td>
+                                    <strong>@expense.RequestTitle</strong>
+                                    <div class="text-muted small">
+                                        Request #@expense.RequestId
+                                    </div>
+                                </td>
+
+                                <td>@expense.TechnicianName</td>
+
+                                <td>
+                                    ₹@expense.EstimatedAmount.ToString("N2")
+                                </td>
+
+                                <td>
+                                    @(expense.ActualAmount.HasValue
+                                                                ? "₹" + expense.ActualAmount.Value.ToString("N2")
+                                                                : "Not provided")
+                                                                             </td>
+
+                                <td>
+                                    <span class="badge
+                                                @(expense.Status == "Approved" ? "bg-success" :
+                                                                                    expense.Status == "Rejected" ? "bg-danger" :
+                                                                                    "bg-warning text-dark")">
+                                @expense.Status
+                            </span>
+                        </td>
+
+                                <td>
+                                    @(expense.ReviewedBy ?? "Not reviewed")
+                                </td>
+
+                                <td>
+                                    @(expense.ApprovalDate?.ToString("dd MMM yyyy") ?? "-")
+                                </td>
+
+                                <td>
+                                    @expense.CreatedAt.ToString("dd MMM yyyy")
+                                </td>
+
+                                <td>
+                                    @(expense.ApprovalNotes ?? "-")
+                                </td>
+                            </tr>
+                                        }
+                    </tbody>
+
+                </table>
+            </div>
+        </div>
+    }
+
+</div>

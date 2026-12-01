@@ -1,0 +1,89 @@
+﻿@model FixFlowMvc.Models.Manager.CreateAnnouncementViewModel
+
+@{
+    ViewData["Title"] = "Create Announcement";
+    Layout = "_ManagerLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h3 class="fw-bold">Create Announcement</h3>
+        <p class="text-muted">Publish an announcement for employees.</p>
+    </div>
+
+    <div class="card border-0 shadow-sm">
+        <div class="card-body p-4">
+
+            <form asp-controller="Manager"
+                  asp-action="CreateAnnouncement"
+                  method="post">
+
+                @Html.AntiForgeryToken()
+
+                <div asp-validation-summary="ModelOnly"
+                     class="text-danger mb-3"></div>
+
+                <div class="mb-3">
+                    <label asp-for="Title" class="form-label">
+                        Announcement Title
+                    </label>
+
+                    <input asp-for="Title"
+                           class="form-control"
+                           placeholder="Enter announcement title" />
+
+                    <span asp-validation-for="Title"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-3">
+                    <label asp-for="Message" class="form-label">
+                        Announcement Message
+                    </label>
+
+                    <textarea asp-for="Message"
+                              class="form-control"
+                              rows="5"
+                              placeholder="Enter announcement details"></textarea>
+
+                    <span asp-validation-for="Message"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="mb-4">
+                    <label asp-for="ExpiryDate" class="form-label">
+                        Expiry Date (Optional)
+                    </label>
+
+                    <input asp-for="ExpiryDate"
+                           type="date"
+                           class="form-control" />
+
+                    <span asp-validation-for="ExpiryDate"
+                          class="text-danger"></span>
+                </div>
+
+                <div class="d-flex gap-2">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-megaphone me-1"></i>
+                        Publish Announcement
+                    </button>
+
+                    <a asp-controller="Manager"
+                       asp-action="Announcements"
+                       class="btn btn-outline-secondary">
+                        Cancel
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+
+</div>
+
+@section Scripts {
+    <partial name="_ValidationScriptsPartial" />
+}

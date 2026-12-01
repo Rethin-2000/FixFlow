@@ -1,0 +1,59 @@
+﻿@model FixFlowMvc.Models.Technician.TechnicianDashboardViewModel
+
+@{
+    ViewData["Title"] = "Technician Dashboard";
+    Layout = "_TechnicianLayout";
+}
+
+<div class="container-fluid">
+
+    <h2 class="mb-4">Technician Dashboard</h2>
+
+    <div class="row g-4">
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Total Assigned Requests</h6>
+                    <h2 class="text-primary">@Model.TotalAssignedRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Pending Requests</h6>
+                    <h2 class="text-warning">@Model.PendingRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">In Progress</h6>
+                    <h2 class="text-info">@Model.InProgressRequests</h2>
+                </div>
+            </div>
+        </div>
+
+        <div class="col-md-6 col-lg-3">
+            <div class="card shadow-sm border-0">
+                <div class="card-body">
+                    <h6 class="text-muted">Resolved Requests</h6>
+                    <h2 class="text-success">@Model.ResolvedRequests</h2>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="mt-4">
+        <a asp-action="AssignedRequests"
+           class="btn btn-primary">
+            View Assigned Requests
+        </a>
+    </div>
+
+</div>

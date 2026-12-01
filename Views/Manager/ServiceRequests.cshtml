@@ -1,0 +1,266 @@
+﻿@model List<FixFlowMvc.Models.Manager.ManagerServiceRequestViewModel>
+
+@{
+    ViewData["Title"] = "Service Requests";
+    Layout = "_ManagerLayout";
+}
+
+<div class="container-fluid">
+
+    <div class="mb-4">
+        <h3 class="fw-bold">Service Requests</h3>
+        <p class="text-muted">View and manage all employee service requests.</p>
+    </div>
+
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success alert-dismissible fade show">
+            @TempData["SuccessMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger alert-dismissible fade show">
+            @TempData["ErrorMessage"]
+            <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+        </div>
+    }
+
+
+    <div class="card shadow-sm border-0">
+        <div class="card-body">
+
+            <form method="get" asp-action="ServiceRequests" class="row g-3 mb-4">
+
+                <div class="col-md-3">
+                    <label class="form-label">Status</label>
+                    <select name="status" class="form-select">
+                        <option value="">All Statuses</option>
+                        <option value="Submitted" selected="@(Context.Request.Query["status"] == "Submitted")">Submitted</option>
+                        <option value="Assigned" selected="@(Context.Request.Query["status"] == "Assigned")">Assigned</option>
+                        <option value="InProgress" selected="@(Context.Request.Query["status"] == "InProgress")">In Progress</option>
+                        <option value="Resolved" selected="@(Context.Request.Query["status"] == "Resolved")">Resolved</option>
+                        <option value="Rejected" selected="@(Context.Request.Query["status"] == "Rejected")">Rejected</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Priority</label>
+                    <select name="priority" class="form-select">
+                        <option value="">All Priorities</option>
+                        <option value="Critical" selected="@(Context.Request.Query["priority"] == "Critical")">Critical</option>
+                        <option value="High" selected="@(Context.Request.Query["priority"] == "High")">High</option>
+                        <option value="Medium" selected="@(Context.Request.Query["priority"] == "Medium")">Medium</option>
+                        <option value="Low" selected="@(Context.Request.Query["priority"] == "Low")">Low</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Date</label>
+                    <select name="dateFilter" class="form-select">
+                        <option value="">All Dates</option>
+                        <option value="Today" selected="@(Context.Request.Query["dateFilter"] == "Today")">Today</option>
+                        <option value="Week" selected="@(Context.Request.Query["dateFilter"] == "Week")">This Week</option>
+                        <option value="Month" selected="@(Context.Request.Query["dateFilter"] == "Month")">This Month</option>
+                    </select>
+                </div>
+
+                <div class="col-md-3">
+                    <label class="form-label">Search</label>
+                    <input type="text"
+                           name="search"
+                           value="@Context.Request.Query["search"]"
+                           class="form-control"
+                           placeholder="Search requests..." />
+                </div>
+
+                <div class="col-12">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-funnel me-1"></i> Apply Filters
+                    </button>
+
+                    <a asp-action="ServiceRequests" class="btn btn-outline-secondary">
+                        Clear Filters
+                    </a>
+                </div>
+
+            </form>
+
+            <hr />
+
+            <div class="table-responsive">
+                <table class="table table-hover align-middle">
+
+                    <thead class="table-light">
+                        <tr>
+                            <th>Request ID</th>
+                            <th>Title</th>
+                            <th>Category</th>
+                            <th>Requester</th>
+                            <th>Department</th>
+                            <th>Technician</th>
+                            <th>Priority</th>
+                            <th>Update Priority</th>
+                            <th>Status</th>
+                            <th>Created At</th>
+                            <th>Action</th>
+                        </tr>
+                    </thead>
+
+                    <tbody>
+                        @if (Model != null && Model.Any())
+                        {
+                            foreach (var request in Model)
+                            {
+                                <tr>
+                                    <td>#@request.RequestId</td>
+                                    <td>@request.Title</td>
+                                    <td>@request.CategoryName</td>
+                                    <td>@request.RequesterName</td>
+                                    <td>@request.DepartmentName</td>
+                                    <td>
+                                        @(request.TechnicianName ?? "Not Assigned")
+                                    </td>
+
+                                    <td>
+                                        <span class="badge
+                @(request.Priority == "Critical" ? "bg-danger" :
+                                                        request.Priority == "High" ? "bg-warning text-dark" :
+                                                        request.Priority == "Medium" ? "bg-info text-dark" :
+                                                        "bg-success")">
+                                    @request.Priority
+                                </span>
+                            </td>
+
+                                    <td>
+                                @if (request.Status != "Resolved" && request.Status != "Rejected")
+                                        {
+                                            <form asp-controller="Manager"
+                                                  asp-action="UpdatePriority"
+                                                  method="post">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="RequestId"
+                                                       value="@request.RequestId" />
+
+                                                <div class="d-flex gap-2">
+                                                    <select name="Priority" class="form-select form-select-sm">
+                                                        <option value="Critical">Critical</option>
+                                                        <option value="High">High</option>
+                                                        <option value="Medium">Medium</option>
+                                                        <option value="Low">Low</option>
+                                                    </select>
+
+                                                    <button type="submit" class="btn btn-sm btn-outline-primary">
+                                                        Update
+                                                    </button>
+                                                </div>
+                                            </form>
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Not available</span>
+                                        }
+                                    </td>
+
+                                    <td>
+                                        <span class="badge bg-secondary">
+                                            @request.Status
+                                        </span>
+                                    </td>
+                                    <td>@request.CreatedAt.ToString("dd MMM yyyy")</td>
+
+                                    <td>
+                                        @if (request.Status == "Submitted" || request.Status == "Assigned")
+                                        {
+                                            <form asp-controller="Manager"
+                                                  asp-action="AssignTechnician"
+                                                  method="post">
+
+                                                @Html.AntiForgeryToken()
+
+                                                <input type="hidden"
+                                                       name="RequestId"
+                                                       value="@request.RequestId" />
+
+                                                <div class="d-flex gap-2">
+
+                                                    <select name="TechnicianId" class="form-select form-select-sm" required>
+                                                        <option value="">Select Technician</option>
+
+                                                        @foreach (var technician in ViewBag.Technicians)
+                                                        {
+                                                            <option value="@technician.UserId">
+                                                                @technician.FullName (@technician.EmployeeId)
+                                                            </option>
+                                                        }
+                                                    </select>
+
+                                                    <button type="submit" class="btn btn-sm btn-primary">
+                                                        Assign
+                                                    </button>
+
+                                                </div>
+                                            </form>
+
+                                            @if (request.Status != "Resolved" && request.Status != "Rejected")
+                                            {
+                                                <form asp-controller="Manager"
+                                                      asp-action="RejectServiceRequest"
+                                                      method="post"
+                                                      class="mt-2">
+
+                                                    @Html.AntiForgeryToken()
+
+                                                    <input type="hidden"
+                                                           name="RequestId"
+                                                           value="@request.RequestId" />
+
+                                                    <input type="text"
+                                                           name="RejectionReason"
+                                                           class="form-control form-control-sm mb-2"
+                                                           placeholder="Enter rejection reason"
+                                                           required />
+
+                                                    <button type="submit"
+                                                            class="btn btn-sm btn-outline-danger w-100"
+                                                            onclick="return confirm('Are you sure you want to reject this request?');">
+                                                        Reject Request
+                                                    </button>
+                                                </form>
+                                            }
+                                        }
+                                        else
+                                        {
+                                            <span class="text-muted">Not available</span>
+                                        }
+                                    </td>
+
+                                </tr>
+                            }
+                        }
+                        else
+                        {
+                            <tr>
+                                <td colspan="11" class="text-center text-muted py-4">
+                                    No service requests found.
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+
+                </table>
+            </div>
+
+            <p class="text-muted mb-0">
+                Showing @Model.Count service request(s).
+            </p>
+
+        </div>
+    </div>
+</div>

@@ -1,0 +1,140 @@
+﻿@model FixFlowMvc.Models.Technician.TechnicianRequestDetailsViewModel
+
+@{
+    ViewData["Title"] = "Request Details";
+    Layout = "_TechnicianLayout";
+}
+
+<div class="container-fluid">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h3>Request Details</h3>
+        <a asp-action="AssignedRequests"
+           class="btn btn-outline-secondary">
+            Back to Assigned Requests
+        </a>
+    </div>
+
+    @if (TempData["SuccessMessage"] != null)
+    {
+        <div class="alert alert-success">
+            @TempData["SuccessMessage"]
+        </div>
+    }
+
+    @if (TempData["ErrorMessage"] != null)
+    {
+        <div class="alert alert-danger">
+            @TempData["ErrorMessage"]
+        </div>
+    }
+
+    <div class="card shadow-sm">
+        <div class="card-body">
+            <h4 class="mb-3">@Model.Title</h4>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Request ID:</strong> @Model.RequestId
+                </div>
+                <div class="col-md-6">
+                    <strong>Category:</strong> @Model.CategoryName
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Requester:</strong> @Model.RequesterName
+                </div>
+                <div class="col-md-6">
+                    <strong>Department:</strong> @(Model.DepartmentName ?? "N/A")
+                </div>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Priority:</strong> @Model.Priority
+                </div>
+                <div class="col-md-6">
+                    <strong>Status:</strong> @Model.Status
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <strong>Description:</strong>
+                <p class="mt-2">@Model.Description</p>
+            </div>
+
+            <div class="row mb-3">
+                <div class="col-md-6">
+                    <strong>Created At:</strong>
+                    @Model.CreatedAt.ToString("dd MMM yyyy hh:mm tt")
+                </div>
+                <div class="col-md-6">
+                    <strong>Assigned At:</strong>
+                    @(Model.AssignedAt?.ToString("dd MMM yyyy hh:mm tt") ?? "N/A")
+                </div>
+            </div>
+
+            @if (!string.IsNullOrWhiteSpace(Model.ResolutionSummary))
+            {
+                <div class="alert alert-success">
+                    <strong>Resolution Summary:</strong>
+                    <p class="mb-0">@Model.ResolutionSummary</p>
+                </div>
+            }
+            @if (Model.Status == "Assigned")
+            {
+                <form asp-action="StartRequest" method="post"
+                      onsubmit="return confirm('Are you sure you want to start this request?');">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="requestId"
+                           value="@Model.RequestId" />
+
+                    <button type="submit" class="btn btn-primary">
+                        <i class="bi bi-play-circle"></i> Start Request
+                    </button>
+                </form>
+            }
+
+            @if (Model.Status == "InProgress")
+            {
+                <hr />
+
+                <h5 class="mb-3">Resolve Service Request</h5>
+
+                <form asp-action="ResolveRequest" method="post"
+                      onsubmit="return confirm('Are you sure you want to resolve this request?');">
+
+                    @Html.AntiForgeryToken()
+
+                    <input type="hidden" name="RequestId"
+                           value="@Model.RequestId" />
+
+                    <div class="mb-3">
+                        <label class="form-label">Resolution Summary</label>
+
+                        <textarea name="ResolutionSummary"
+                              class="form-control"
+                              rows="4"
+                              maxlength="1000"
+                              required
+                              placeholder="Describe the work completed to resolve this issue..."></textarea>
+                    </div>
+
+                    <button type="submit" class="btn btn-success">
+                        <i class="bi bi-check-circle"></i> Resolve Request
+                    </button>
+                </form>
+            }
+            <a asp-controller="Technician"
+               asp-action="RequestComments"
+               asp-route-requestId="@Model.RequestId"
+               class="btn btn-outline-primary">
+                <i class="bi bi-chat-left-text me-1"></i>
+                View Comments
+            </a>
+        </div>
+    </div>
+</div>

@@ -1,0 +1,137 @@
+﻿
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>@ViewData["Title"] - FixFlow Technician</title>
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css"
+          rel="stylesheet" />
+
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css"
+          rel="stylesheet" />
+
+    <style>
+        body {
+            background-color: #f4f7fc;
+        }
+
+        .sidebar {
+            width: 250px;
+            height: 100vh;
+            position: fixed;
+            top: 0;
+            left: 0;
+            background: #163b70;
+            color: white;
+            padding-top: 20px;
+        }
+
+            .sidebar h4 {
+                text-align: center;
+                margin-bottom: 30px;
+            }
+
+            .sidebar a {
+                display: block;
+                color: #dbe7f5;
+                padding: 13px 22px;
+                text-decoration: none;
+            }
+
+                .sidebar a:hover,
+                .sidebar a.active {
+                    background: #24569a;
+                    color: white;
+                }
+
+        .main-content {
+            margin-left: 250px;
+        }
+
+        .top-navbar {
+            background: white;
+            padding: 15px 25px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+        }
+
+        @@media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main-content {
+                margin-left: 200px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="sidebar">
+        <h4><i class="bi bi-tools"></i> FixFlow</h4>
+
+        <a asp-controller="Technician" asp-action="Dashboard">
+            <i class="bi bi-speedometer2 me-2"></i> Dashboard
+        </a>
+
+        <a asp-controller="Technician" asp-action="AssignedRequests"
+           class="@(ViewContext.RouteData.Values["action"]?.ToString() == "AssignedRequests" ? "active" : "")">
+            <i class="bi bi-clipboard-check me-2"></i> Assigned Requests
+        </a>
+
+   
+
+        <a asp-controller="Technician"
+           asp-action="MyExpenses">
+            My Expenses
+        </a>
+
+        <a asp-controller="Technician"
+           asp-action="CreateExpense"
+           class="nav-link">
+            <i class="bi bi-plus-circle"></i>
+            Submit Expense
+        </a>
+
+        <li class="nav-item">
+            <a asp-controller="Technician"
+               asp-action="Announcements"
+               class="nav-link">
+                <i class="bi bi-megaphone me-2"></i>
+                Announcements
+            </a>
+        </li>
+
+        <form asp-controller="Login" asp-action="Logout" method="post">
+            <button type="submit" class="btn text-white w-100 text-start px-4">
+                <i class="bi bi-box-arrow-right me-2"></i> Logout
+            </button>
+        </form>
+    </div>
+
+    <div class="main-content">
+
+        <nav class="top-navbar d-flex justify-content-between align-items-center">
+            <h5 class="mb-0">Technician Portal</h5>
+
+            <span>
+                <i class="bi bi-person-circle me-1"></i>
+                @User.Identity?.Name
+            </span>
+        </nav>
+
+        <main class="container-fluid p-4">
+            @RenderBody()
+        </main>
+
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+    @await RenderSectionAsync("Scripts", required: false)
+
+</body>
+</html>
